@@ -1,0 +1,6 @@
+build/
+bench/runs/
+bench/corpus/
+bench/nextpnr/
+bench/results-*.tsv
+__pycache__/
