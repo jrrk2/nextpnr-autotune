@@ -53,10 +53,12 @@ Any option your command already sets is left as it is. If the tuned run fails, y
 3. **Wave 1: placers.** The candidate setups run in parallel with `--no-route`:
    - HeAP;
    - static with the window legaliser and dp+sa refinement;
-   - on dense designs only, also HeAP with congestion spreading and static with dp only.
+   - on dense designs only, also HeAP with congestion spreading (timing weight 60) and static with dp only.
 
-   Each is scored by its post-placement estimate. A HeAP that hasn't finished on a sparse design is kept and not
-   replaced by a faster placer, and a probe that crashed is never chosen.
+   Each is scored by its post-placement estimate. A probe that crashed is never chosen. On a sparse design, a HeAP
+   that hasn't finished is kept, not replaced by a faster placer, as long as it reached its main loop. One that didn't
+   get through a single iteration (vc707-heavyhash4: one iteration takes about 130 s there) is replaced by HeAP with
+   congestion spreading and beta 0.7, which converges in a few iterations.
 4. **Wave 2: options.** On the best placer, each option that acts before routing is flipped from its default, one per
    run. When placement takes under 5% of the budget, these probes are routed, so options whose effect only shows after
    routing are measured too.
@@ -86,8 +88,10 @@ and the same chipdbs for both columns.
 | vc707-cdc6000 | 52.42 | 58.40 | +11.4% | HeAP, join rule |
 | sonata-photoframe | 37.79 | 43.41 | +14.9% | static dp+sa, join rule |
 | sonata-linux | 62.46 | 72.85 | +16.6% | static dp+sa, join rule (531 s against 1308 s) |
+| vc707-litex-romlinux | 94.52 | 94.65 | +0.1% | HeAP with spreading, timing weight 60, join rule (the static placer asserts on it) |
+| vc707-heavyhash4 | 107.05 | 114.86 | +7.3% | HeAP with spreading, beta 0.7, join rule (plain HeAP stalls) |
 
-No design got worse. vc707-litex-romlinux and vc707-heavyhash4 are still being measured.
+No design got worse.
 
 **Caveats:**
 - These are single runs, and seed noise on the SoCs is 3–7 MHz, so the 2–4% HeAP gains are within one seed.
